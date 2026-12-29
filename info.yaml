@@ -1,0 +1,52 @@
+# Tiny Tapeout project information
+project:
+  title:        "sagitta: a small track trigger"
+  author:       "sesuha"
+  discord:      ""
+  description:  "Finds nearly straight particle tracks in six detector layers in a fixed 6 clock cycles"
+  language:     "SystemVerilog"
+  clock_hz:     50000000    # keep in step with CLOCK_PERIOD in src/config.json
+
+  # A single tile is about 161x112 um. 1x2 is two of them.
+  tiles: "1x2"
+
+  top_module:  "tt_um_sesuha_sagitta"
+
+  # Paths are relative to src/. Keep in step with test/Makefile.
+  source_files:
+    - "tt_um_sesuha_sagitta.sv"
+    - "../rtl/track_finder.sv"
+
+pinout:
+  # Inputs: one byte of the event
+  ui[0]: "s_data[0]"
+  ui[1]: "s_data[1]"
+  ui[2]: "s_data[2]"
+  ui[3]: "s_data[3]"
+  ui[4]: "s_data[4]"
+  ui[5]: "s_data[5]"
+  ui[6]: "s_data[6]"
+  ui[7]: "s_data[7]"
+
+  # Outputs: most of the answer
+  uo[0]: "start[0]"
+  uo[1]: "start[1]"
+  uo[2]: "start[2]"
+  uo[3]: "start[3]"
+  uo[4]: "count[0]"
+  uo[5]: "count[1]"
+  uo[6]: "count[2]"
+  uo[7]: "keep"
+
+  # Bidirectional pins: the bend and the handshakes
+  uio[0]: "bend[0] (out)"
+  uio[1]: "bend[1] (out)"
+  uio[2]: "bend[2] (out)"
+  uio[3]: "m_valid (out)"
+  uio[4]: "s_ready (out)"
+  uio[5]: "s_valid (in)"
+  uio[6]: "m_ready (in)"
+  uio[7]: ""
+
+# Do not change!
+yaml_version: 6
