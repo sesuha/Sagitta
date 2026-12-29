@@ -12,10 +12,15 @@ module tb ();
     wire       m_valid = uio_out[3];
     wire [10:0] m_data = {uo_out, uio_out[2:0]};
 
+`ifdef GL_TEST
+    wire VPWR = 1'b1;       // the finished circuit has power pins, and they need wires
+    wire VGND = 1'b0;
+`endif
+
     tt_um_sesuha_sagitta chip (
 `ifdef GL_TEST
-        .VPWR    (1'b1),
-        .VGND    (1'b0),
+        .VPWR    (VPWR),
+        .VGND    (VGND),
 `endif
         .ui_in   (s_data),
         .uo_out  (uo_out),
