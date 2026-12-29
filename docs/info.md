@@ -13,6 +13,18 @@ last byte of the event, whatever the event looks like.
 All signals are synchronous to `clk`. Hold `rst_n` low for at least one clock edge
 to reset.
 
+| Pins | Direction | Signal |
+|---|---|---|
+| `ui[7:0]` | in | `s_data`, one byte of the event |
+| `uio[5]` | in | `s_valid` |
+| `uio[4]` | out | `s_ready` |
+| `uo[7]` | out | `keep` |
+| `uo[6:4]` | out | `count` |
+| `uo[3:0]` | out | `start` |
+| `uio[2:0]` | out | `bend` |
+| `uio[3]` | out | `m_valid` |
+| `uio[6]` | in | `m_ready` |
+
 1. Send the event as 12 bytes on `ui`, lowest strips of layer 0 first. Bit `n` of
    byte `i` is strip `(8*i + n) mod 16` of layer `i / 2`, rounded down. A byte is
    taken on each rising clock edge where `s_valid` and `s_ready` are both high.

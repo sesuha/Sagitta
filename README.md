@@ -7,8 +7,8 @@ keeping.
 The *sagitta* (Latin for "arrow") is how far a curved track strays from a
 straight line. The faster the particle, the smaller it is.
 
-**Status:** the chip design is written and passes every test below. It hasn't
-been through chip layout yet.
+**Status:** designed, verified and laid out with Tiny Tapeout's open tools. It
+hasn't been manufactured. [See the layout in 3D](https://sesuha.github.io/sagitta/).
 
 ![Particles kept against how much they bend](docs/turn_on.svg)
 
@@ -29,6 +29,25 @@ time.
 
 The [design log](docs/design-log.md) has the block diagram and the reasoning.
 
+## The layout
+
+<img src="docs/layout.png" alt="The finished chip layout, seen from above" width="260" align="right">
+
+An event is 96 bits but a Tiny Tapeout chip has 8 input pins, so a small wrapper
+takes each event as 12 bytes. [docs/info.md](docs/info.md) has the pins and an
+example.
+
+| | |
+|---|---|
+| Process | SkyWater 130 nm (sky130) |
+| Size | 2 tiles, 161 x 226 µm, 55% full |
+| Clock | 50 MHz, met in all nine corners by timing analysis |
+| Decision | can be read on the 6th clock edge after the last byte (120 ns) |
+| Speed | one event every 12 cycles, set by the input pins |
+
+Tiny Tapeout's workflow builds the layout, runs its design-rule checks and tests
+the finished circuit whenever the design changes.
+
 ## How it's checked
 
 Every answer is compared with a separate Python model.
@@ -40,6 +59,16 @@ Every answer is compared with a separate Python model.
 | `t4` | empty and completely full detectors |
 | `t5` | the answer always takes the same number of cycles, at most 8 |
 | `t6` | 5,000 random events at two noise levels, each run with and without pauses |
+| `c1` | the two-way pins point the right way |
+| `c2`, `c3` | every strip alone, every clean track, missing layers, empty and full |
+| `c4`, `c6` | fixed 6-cycle decision, and no waiting for the sender while answers are read promptly |
+| `c5` | a reset in the middle of an event |
+| `c7` | answers left unread for a long time |
+| `c8` | the random events again, through the pins |
+
+The `t` tests check the track finder on its own. The `c` tests check the whole chip,
+once on the source and once on the finished circuit (with 1,000 random events there,
+because gates simulate slowly).
 
 [docs/spec.md](docs/spec.md) says exactly what the design must do.
 
@@ -58,18 +87,24 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" track-trigger make
 | `make sim` | simulation only |
 | `make graph` | redraws the graph above |
 
-Add `-e WAVES=1` to the `docker run` line to record waveforms in `build/sim/`.
+Add `-e WAVES=1` to the `docker run` line to record waveforms in `build/sim/` and
+`build/chip/`.
 
 ## Files
 
 | Path | What it is |
 |---|---|
 | `rtl/track_finder.sv` | the chip design |
+| `src/` | the pin wrapper and the layout settings |
+| `info.yaml` | pins, size and clock, for Tiny Tapeout |
 | `model/` | detector geometry, event generator and reference answer |
 | `tb/` | the test bench |
+| `test/` | runs the same chip tests on the finished circuit |
 
 `tb/common/stream.py` and the Docker setup come from
-[bedrock-ip](https://github.com/sesuha/bedrock-ip).
+[bedrock-ip](https://github.com/sesuha/bedrock-ip). `src/config.json` and the layout
+workflow come from Tiny Tapeout's
+[sky130 template](https://github.com/TinyTapeout/ttsky-verilog-template).
 
 ## Licence
 
