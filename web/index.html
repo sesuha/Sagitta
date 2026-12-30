@@ -15,19 +15,22 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
-h1{font-size:clamp(31px,4.2vw,52px);font-weight:750}
+h1{font-size:clamp(28px,4.2vw,52px);font-weight:750}
 h2{font-size:clamp(24px,2.6vw,32px);font-weight:700}
 p{margin:0;max-width:62ch;text-wrap:pretty}
 a{color:var(--chip);text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--hit);outline-offset:3px}
 .quiet{color:var(--quiet);font-size:15px}
 
-.play,.about{max-width:1240px;margin:auto;padding:clamp(18px,3.2vw,44px) max(16px,4vw)}
-.play{display:grid;gap:14px clamp(28px,4vw,64px)}
-.intro{display:grid;gap:10px}
+.play,.about{max-width:1240px;margin:auto;padding:clamp(14px,3.2vw,44px) max(16px,4vw)}
+.play{display:grid;gap:10px clamp(28px,4vw,64px)}
+.intro{display:grid;gap:8px}
 
 .detector{margin:0 auto;width:100%;max-width:760px;position:relative}
-#fire{position:absolute;left:0;bottom:0}
+#fire,#badge{position:absolute;bottom:0;min-height:48px}
+#fire{left:0}
+#badge{right:0;display:grid;place-items:center;padding:0 16px;border-radius:8px;background:var(--band);font-size:29px;font-weight:800;letter-spacing:-.02em}
+.keep#badge{background:var(--chip);color:#210f2b}
 .detector svg{display:block;width:100%;height:auto;border-radius:8px}
 .detector text{fill:var(--quiet);font-size:30px}
 .band{fill:none;stroke:var(--band);stroke-width:84}
@@ -41,15 +44,14 @@ a{color:var(--chip);text-underline-offset:3px}
 #path.final{opacity:.95;stroke-width:24}
 #path.drop{stroke-dasharray:2 38}
 .spark{fill:var(--chip)}
-@media(max-width:600px){.detector text{font-size:39px}}
+@media(max-width:600px){.detector text{font-size:38px}}
 
 .panel{display:grid;gap:18px;align-content:start}
-.verdict{border-radius:10px;background:var(--band);padding:14px 18px;min-height:148px;display:grid;gap:4px;align-content:center}
+.verdict{border-radius:10px;background:var(--band);padding:12px 18px;min-height:102px;display:grid;gap:4px;align-content:center}
 .verdict strong{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.02em}
 .verdict.keep{background:var(--chip);color:#210f2b}
 .verdict .small{font-size:15px}
 
-form{display:grid;gap:14px}
 label,legend{font-weight:600}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--chip);display:block}
 .ends{display:flex;justify-content:space-between}
@@ -74,7 +76,10 @@ input[type=radio]{accent-color:var(--chip);width:20px;height:20px;margin:0}
 .about img{display:block;max-width:100%;height:auto;border-radius:8px}
 .error{background:var(--hit);color:#210f2b;border-radius:8px;padding:12px 16px}
 
+/* On a phone the verdict sits by the detector, and the slider comes before the words. */
+@media(max-width:899px){.curve{order:-1}.verdict strong{display:none}}
 @media(min-width:900px){
+  #badge{display:none}.verdict{min-height:148px}
   .play{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"d i" "d p" "h p";grid-template-rows:auto auto 1fr;gap:22px clamp(28px,4vw,64px)}
   .detector{grid-area:d;max-width:min(760px,100%,calc(100svh - 110px))}
   .intro{grid-area:i}.panel{grid-area:p}.hint{grid-area:h}
@@ -87,42 +92,41 @@ input[type=radio]{accent-color:var(--chip);width:20px;height:20px;margin:0}
 <main class="play">
   <div class="intro">
     <h1>Fire a particle. The chip decides.</h1>
-    <p>This is a real chip design running in your browser. It keeps high-energy particles, which fly nearly straight, and drops low-energy ones, which a magnet bends more.</p>
+    <p>A real chip design, running in your browser. It keeps high-energy particles and drops low-energy ones, which a magnet bends more.</p>
     <noscript><p class="error">The chip needs JavaScript to run.</p></noscript>
     <p class="error" id="error" role="alert" hidden></p>
   </div>
 
   <figure class="detector">
-    <svg id="detector" viewBox="0 0 1000 960" tabindex="0" role="application" aria-label="Detector: 6 layers of 16 strips. Arrow keys move between strips, Space switches a hit on or off.">
+    <svg id="detector" viewBox="0 0 1000 990" tabindex="0" role="application" aria-label="Detector: 6 layers of 16 strips. Arrow keys move between strips, Space switches a hit on or off.">
       <g id="bands"></g><g id="strips"></g>
       <path id="particle" pathLength="1"/><path id="path"/>
       <circle class="spark" cx="500" cy="930" r="13"/>
-      <text x="530" y="942">Collision</text>
+      <text x="500" y="979" text-anchor="middle">Collision</text>
     </svg>
     <button id="fire" form="controls" disabled>Fire</button>
+    <b id="badge" role="status">…</b>
   </figure>
 
-  <div class="panel">
+  <form class="panel" id="controls">
     <div class="verdict" id="verdict" aria-live="polite"><p id="words">Loading the chip</p></div>
     <p id="tally" class="quiet"></p>
-    <form id="controls">
-      <div>
-        <label for="curve">How much it curves: <output id="curve-out" for="curve"></output></label>
-        <input type="range" id="curve" min="0" max="10" value="1">
-        <div class="ends quiet"><span>High energy, straight</span><span>Low energy, curved</span></div>
-      </div>
-      <fieldset>
-        <legend>Random noise</legend>
-        <label><input type="radio" name="noise" value="0">none</label>
-        <label><input type="radio" name="noise" value="0.02" checked>2%</label>
-        <label><input type="radio" name="noise" value="0.1">10%</label>
-      </fieldset>
-    </form>
+    <div class="curve">
+      <label for="curve">How much it curves: <output id="curve-out" for="curve"></output></label>
+      <input type="range" id="curve" min="0" max="10" value="1">
+      <div class="ends quiet"><span>High energy, straight</span><span>Low energy, curved</span></div>
+    </div>
+    <fieldset>
+      <legend>Random noise</legend>
+      <label><input type="radio" name="noise" value="0">none</label>
+      <label><input type="radio" name="noise" value="0.02" checked>2%</label>
+      <label><input type="radio" name="noise" value="0.1">10%</label>
+    </fieldset>
     <div>
       <p><b>Layers matched at each bend.</b> <span class="quiet">The chip tests one bend per clock cycle and needs 5 of 6.</span></p>
       <ol class="bends" id="bends"></ol>
     </div>
-  </div>
+  </form>
 
   <div class="hint row quiet">
     <span>Tap any strip to switch a hit on or off and try to fool the chip.</span>
@@ -227,12 +231,16 @@ function showBend(index, count, best) {
 function showAnswer(answer) {
   layers.forEach((_, layer) => paint(layer));
   answer.tested.forEach((t, i) => showBend(i, t.count, answer.count > 0 && t.bend === answer.bend));
+  $("particle").getAnimations().forEach((animation) => animation.finish());
   drawPath(answer, answer.keep ? "final" : "final drop");
+  const word = answer.keep ? "Keep" : "Drop";
+  $("badge").className = answer.keep ? "keep" : "";
+  $("badge").textContent = word;
   $("verdict").className = answer.keep ? "verdict keep" : "verdict";
   const why = answer.keep ? `${answer.count} of 6 layers have a hit on one nearly straight path.`
     : answer.count ? `The best nearly straight path has hits in only ${answer.count} of 6 layers.`
     : "There are no hits at all.";
-  $("words").innerHTML = `<strong>${answer.keep ? "Keep" : "Drop"}</strong><br>${why}<br>
+  $("words").innerHTML = `<strong>${word}<br></strong>${why}<br>
     <span class="small">Decided in ${answer.cycles} clock cycles, or ${answer.cycles * 20} ns at 50 MHz.</span>`;
   $("tally").textContent = `Kept ${kept} of ${fired} fired`;
 }
@@ -251,6 +259,8 @@ async function fire() {
   // The chip has already answered. The rest replays, slowly, what it did.
   if (!calm.matches) {
     $("verdict").className = "verdict";
+    $("badge").className = "";
+    $("badge").textContent = "…";
     $("words").textContent = "Particle on its way";
     drawPath({ count: 0 }, "");
     strips.flat().forEach((strip) => strip.classList.remove("hit"));
