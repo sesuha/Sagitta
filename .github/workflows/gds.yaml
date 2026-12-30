@@ -61,8 +61,7 @@ jobs:
           path: site
       - uses: actions/download-artifact@v8
         with:
-          name: tt_submission
-          path: tt_submission
+          name: tt_submission       # unpacks into a folder of the same name
       # The page links to the 3D viewer, which loads the layout from this address.
       - run: cp tt_submission/*.oas site/tinytapeout.oas
       # A new name for each attempt, because re-runs keep the old files.
