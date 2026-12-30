@@ -70,6 +70,27 @@ One short entry per working day: what I decided, why, and what went wrong.
 - **What went wrong.** The first finished-circuit test never started. The test bench
   tied the power pins to constants, and Icarus only accepts wires there.
 
+## Web page notes
+
+*30 Dec 2026*
+
+- **What runs.** Verilator turns the whole chip, wrapper and pins included, into C++,
+  and Emscripten compiles that for the browser. The page sends 12 bytes through the
+  pins and reads the answer from the pins. The SystemVerilog is unchanged.
+- **Watching it work.** `web/probe.vlt` makes four of the track finder's signals
+  readable: whether it's busy, the bend being tested, and the best count and start for
+  that bend. The bars for each bend come from there. The page replays them slowly
+  after the chip has answered.
+- **One thread.** Verilator's runtime can pin threads to processor cores, which a
+  browser can't do. Three stand-ins in `web/chip.cpp` say it isn't supported.
+- **The check.** Node runs the same files the page uses on 6,859 events and compares
+  every field, the 6 cycles and the best path at each bend with the Python model. It
+  also compares the page's event generator with the model's. Seven bugs planted in
+  the design and five in the page's JavaScript were all caught.
+- **One workflow.** Each deployment replaces the whole site, so the page and the
+  layout file for the 3D view go out together. They always come from the same source,
+  but even a wording change waits about 8 minutes for the layout to be rebuilt.
+
 ## Entries
 
 ### 30 Dec 2026

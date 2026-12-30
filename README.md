@@ -5,14 +5,17 @@ detector layers and decides, 6 clock cycles later, whether an event is worth
 keeping.
 
 The *sagitta* (Latin for "arrow") is how far a curved track strays from a
-straight line. The faster the particle, the smaller it is.
+straight line. The higher the particle's energy, the smaller it is.
+
+**[Fire particles at it in your browser](https://sesuha.github.io/sagitta/).** The page
+runs the chip's own source code, not an animation of it.
 
 **Status:** designed, verified and laid out with Tiny Tapeout's open tools. It
-hasn't been manufactured. [See the layout in 3D](https://sesuha.github.io/sagitta/).
+hasn't been manufactured. [See the layout in 3D](https://gds-viewer.tinytapeout.com/?pdk=sky130A&model=https%3A%2F%2Fsesuha.github.io%2Fsagitta%2Ftinytapeout.oas).
 
 ![Particles kept against how much they bend](docs/turn_on.svg)
 
-Fast particles bend little in a magnetic field, so the trigger keeps nearly
+High-energy particles bend little in a magnetic field, so the trigger keeps nearly
 straight tracks and drops the rest. The graph comes from the Python model, which
 the design has to match exactly. All events are simulated.
 
@@ -70,6 +73,9 @@ The `t` tests check the track finder on its own. The `c` tests check the whole c
 once on the source and once on the finished circuit (with 1,000 random events there,
 because gates simulate slowly).
 
+The web page has its own check. The compiled chip it uses must match the model on
+6,859 events, always in 6 cycles, or the page isn't published.
+
 [docs/spec.md](docs/spec.md) says exactly what the design must do.
 
 ## Run it
@@ -90,6 +96,14 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" track-trigger make
 Add `-e WAVES=1` to the `docker run` line to record waveforms in `build/sim/` and
 `build/chip/`.
 
+The web page takes two steps, because it also needs Emscripten:
+
+```bash
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" track-trigger make web-cpp
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" -w /work emscripten/emsdk:7.0.5 make web
+python3 -m http.server -d build/site    # then open http://localhost:8000
+```
+
 ## Files
 
 | Path | What it is |
@@ -100,6 +114,7 @@ Add `-e WAVES=1` to the `docker run` line to record waveforms in `build/sim/` an
 | `model/` | detector geometry, event generator and reference answer |
 | `tb/` | the test bench |
 | `test/` | runs the same chip tests on the finished circuit |
+| `web/` | the web page, and its check against the model |
 
 `tb/common/stream.py` and the Docker setup come from
 [bedrock-ip](https://github.com/sesuha/bedrock-ip). `src/config.json` and the layout
