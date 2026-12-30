@@ -1,0 +1,7 @@
+`verilator_config
+// Lets the page show which bend the track finder is testing and the best path it
+// has found for it. Read only: the design itself is compiled unchanged.
+public_flat_rd -module "track_finder" -var "busy"
+public_flat_rd -module "track_finder" -var "bend"
+public_flat_rd -module "track_finder" -var "top_count"
+public_flat_rd -module "track_finder" -var "top_start"

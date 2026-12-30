@@ -1,9 +1,11 @@
-# Builds the chip layout with Tiny Tapeout's tools, checks it, tests the finished
-# circuit and publishes a 3D viewer. From their ttsky-verilog-template.
+# Builds the chip layout with Tiny Tapeout's tools, checks it and tests the finished
+# circuit. Compiles the same source for the web page, checks that too, and publishes
+# the page with the layout file its 3D view needs. From their ttsky-verilog-template.
 name: gds
 on:
   push:
-    paths: [rtl/**, src/**, test/**, tb/**, model/**, info.yaml, .github/workflows/gds.yaml]
+    paths: [rtl/**, src/**, test/**, tb/**, model/**, web/**, docs/layout.png,
+            info.yaml, Makefile, .github/workflows/gds.yaml]
   workflow_dispatch:
 
 jobs:
@@ -29,12 +31,56 @@ jobs:
       - uses: actions/checkout@v7
       - uses: TinyTapeout/tt-gds-action/gl_test@ttsky27a
 
-  viewer:
-    needs: gds
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          version: '2026-12-16'     # keep in step with OSS_CAD_DATE in Dockerfile
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: make web-cpp
+      - run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" -w /work emscripten/emsdk:7.0.5 make web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: build/site
+
+  # The page and the layout go out together, because each deployment replaces the
+  # whole site.
+  site:
+    needs: [gds, web]
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+          path: tt_submission
+      # The page links to the 3D viewer, which loads the layout from this address.
+      - run: cp tt_submission/*.oas site/tinytapeout.oas
+      # A new name for each attempt, because re-runs keep the old files.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+          name: github-pages-${{ github.run_attempt }}
+
+  # A job of its own: deploying in the same second as the upload can miss the file.
+  pages:
+    needs: site
     runs-on: ubuntu-26.04
     permissions:
       pages: write      # to deploy to Pages
       id-token: write   # to verify the deployment originates from an appropriate source
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: TinyTapeout/tt-gds-action/viewer@ttsky27a
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

@@ -2,7 +2,7 @@
 #   docker build -t track-trigger .
 #   docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" track-trigger make
 #
-# Same image as bedrock-ip. Keep OSS_CAD_DATE in step with .github/workflows/ci.yml.
+# Same image as bedrock-ip. Keep OSS_CAD_DATE in step with .github/workflows/.
 FROM ubuntu:24.04
 
 ARG OSS_CAD_DATE=2026-12-16
